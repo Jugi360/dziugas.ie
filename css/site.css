@@ -274,3 +274,33 @@ a.card:hover { transform: translateY(-3px); box-shadow: 0 16px 40px rgba(0, 0, 0
 .about-grid.solo { grid-template-columns: minmax(0, 1fr); max-width: 860px; }
 .cta .btn.dark:hover { background: #e9e9e9; }
 .btn.dark .ic, .btn.dark svg { color: inherit; }
+
+/* ---------- light theme: white and soft grey, black only for text and buttons ---------- */
+.top { background: rgba(255, 255, 255, .94); color: #0a0a0a; border-bottom: 1px solid #ececec; }
+.logo { color: #0a0a0a; } .logo .mark { background: #0a0a0a; color: #fff; } .logo i { color: #8f8f8f; }
+.nav a { color: #404040; } .nav a:hover, .nav a[aria-current] { color: #0a0a0a; background: #f2f2f2; }
+.menu-btn { color: #0a0a0a; }
+@media (max-width: 900px) { .nav { background: #fff; box-shadow: 0 20px 40px rgba(0, 0, 0, .08); } }
+.btn.coral, .nav .btn { background: #0a0a0a; color: #fff; box-shadow: none; }
+.btn.coral:hover, .nav .btn:hover { background: #2b2b2b; color: #fff; }
+.hero, .page-head, .band.green { background: #f5f5f4; color: #0a0a0a; }
+.hero h1, .page-head h1, .band.green h2, .band.green h3 { color: #0a0a0a !important; }
+.hero h1 em { color: #8a8a8a; }
+.hero .lead, .page-head .lead, .band.green .lead, .band.green p, .hero-points { color: #4a4a4a; }
+.hero-points svg, .band.green .ticks svg { color: #0a0a0a; }
+.hero .kicker, .page-head .kicker, .band.green .kicker { color: #737373; }
+.hero-art::before { background: radial-gradient(circle, rgba(0, 0, 0, .06), transparent 62%); }
+.phone { box-shadow: 0 -10px 50px rgba(0, 0, 0, .15); }
+.float { box-shadow: 0 14px 36px rgba(0, 0, 0, .12); border: 1px solid #ececec; }
+.art-note { color: #8a8a8a; }
+.sectors { background: #fff; border-bottom: 1px solid #ececec; }
+.steps li::before { background: #0a0a0a; color: #fff; }
+.steps li::after { background: rgba(0, 0, 0, .14); }
+.cta { background: #f5f5f4; color: #0a0a0a; border: 1px solid #ececec; }
+.cta h2 { color: #0a0a0a; } .cta p { color: #4a4a4a; }
+.cta .btn.dark { background: #0a0a0a; color: #fff; } .cta .btn.dark:hover { background: #2b2b2b; }
+.card.feature { background: #f5f5f4; color: #0a0a0a; border-color: #e5e5e5; }
+.card.feature p { color: #404040; } .card.feature .ic { background: #0a0a0a; color: #fff; } .card.feature .more { color: #0a0a0a; }
+.foot { background: #fafafa; color: #5a5a5a; border-top: 1px solid #ececec; }
+.foot h4 { color: #0a0a0a; } .foot a { color: #404040; } .foot a:hover { color: #0a0a0a; }
+.foot .logo { color: #0a0a0a; } .foot .legal { border-top-color: #e5e5e5; color: #8a8a8a; }
