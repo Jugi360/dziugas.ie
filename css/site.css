@@ -304,3 +304,43 @@ a.card:hover { transform: translateY(-3px); box-shadow: 0 16px 40px rgba(0, 0, 0
 .foot { background: #fafafa; color: #5a5a5a; border-top: 1px solid #ececec; }
 .foot h4 { color: #0a0a0a; } .foot a { color: #404040; } .foot a:hover { color: #0a0a0a; }
 .foot .logo { color: #0a0a0a; } .foot .legal { border-top-color: #e5e5e5; color: #8a8a8a; }
+
+/* ---------- one accent: cobalt blue, plus a little texture ---------- */
+:root { --acc: #2f5bea; --acc-d: #2148cc; --acc-t: #eef2fe; }
+.btn.coral, .nav .btn, .cta .btn.dark, .btn.dark { background: var(--acc); color: #fff; }
+.btn.coral:hover, .nav .btn:hover, .cta .btn.dark:hover, .btn.dark:hover { background: var(--acc-d); color: #fff; }
+.btn.coral { box-shadow: 0 8px 22px rgba(47, 91, 234, .28); }
+.btn.line { box-shadow: inset 0 0 0 2px #0a0a0a; color: #0a0a0a; }
+.logo i { color: var(--acc); }
+.kicker, .hero .kicker, .page-head .kicker, .band.green .kicker { color: var(--acc); }
+.hero h1 em { color: var(--acc); background: linear-gradient(transparent 72%, rgba(47, 91, 234, .14) 72%); }
+.hero, .page-head { background-color: #f6f7fb; background-image: radial-gradient(rgba(10, 10, 10, .07) 1px, transparent 1.2px), radial-gradient(60% 70% at 85% 30%, rgba(47, 91, 234, .12), transparent 70%); background-size: 22px 22px, 100% 100%; }
+.hero-art::before { background: radial-gradient(circle, rgba(47, 91, 234, .16), transparent 62%); }
+.hero-points svg, .ticks svg, .band.green .ticks svg { color: var(--acc); }
+.float.f1 .dot { background: var(--acc-t); color: var(--acc); }
+.float.f2 .dot { background: var(--acc); color: #fff; }
+.sectors span::before { background: var(--acc); }
+.leaks .n { background: var(--acc-t); color: var(--acc); }
+.leaks .fix { color: var(--acc-d); }
+.card .ic, .svc .ic { background: var(--acc-t); color: var(--acc); }
+a.card:hover { border-color: #c9d5fb; box-shadow: 0 16px 40px rgba(47, 91, 234, .1); }
+.card .more { color: var(--acc); }
+.card.feature { background: var(--acc); border-color: var(--acc); color: #fff; }
+.card.feature p { color: #dfe6fd; } .card.feature .ic { background: #fff; color: var(--acc); } .card.feature .more { color: #fff; }
+.steps li::before { background: var(--acc); color: #fff; }
+.case-l { background: var(--acc-t); }
+.case-l .tag { background: var(--acc); }
+.case-r h4 { color: var(--acc); }
+.faq summary::after { color: var(--acc); }
+.cta { background: #0f1b3d; border: 0; color: #fff; background-image: radial-gradient(70% 120% at 100% 0%, rgba(47, 91, 234, .55), transparent 60%); }
+.cta h2 { color: #fff; } .cta p { color: #c9d3f0; }
+.cta .btn.dark { background: #fff; color: #0f1b3d; } .cta .btn.dark:hover { background: #e8ecfb; color: #0f1b3d; }
+.tabs button[aria-selected="true"] { background: var(--acc); }
+.chips input:checked + span { background: var(--acc); border-color: var(--acc); }
+.field input:focus, .field textarea:focus, .field select:focus { border-color: var(--acc); box-shadow: 0 0 0 4px rgba(47, 91, 234, .14); }
+.consent input { accent-color: var(--acc); }
+.form-msg.ok { background: var(--acc-t); color: var(--acc-d); }
+.facts b { color: var(--acc); }
+a { color: var(--acc); }
+.nav a, .foot a, .card, .logo, .row-item { text-decoration: none; }
+.nav a { color: #404040; }
