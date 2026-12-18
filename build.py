@@ -46,10 +46,10 @@ def page(file, title, desc, body, current=None, extra_head=""):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
-<meta name="claude:search" content="The website of a Dublin freelance digital marketer: Google Ads, websites, Instagram and Facebook ads, design and a client results app for clinics and local businesses. Deep green and coral design with a phone mock-up, service cards, a case study and contact and book-a-call forms. Like an agency or freelancer portfolio site.">
+<meta name="claude:search" content="The website of a Dublin freelance digital marketer: Google Ads, websites, Instagram and Facebook ads, design and a client results app for clinics and local businesses. Black, grey and white minimal design with a phone mock-up, service cards, a case study and contact and book-a-call forms. Like an agency or freelancer portfolio site.">
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{canon}">
-<meta name="theme-color" content="#00463c">
+<meta name="theme-color" content="#0a0a0a">
 <meta property="og:type" content="website"><meta property="og:site_name" content="dziugas.ie">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}">
 <meta property="og:url" content="{canon}"><meta property="og:image" content="{SITE}/assets/img/og.png">
@@ -376,7 +376,7 @@ contact = f'''
         {"".join(f'<label><input type="radio" name="time" value="{t}" id="c-time-{t.lower()}"{" checked" if i == 0 else ""}><span>{t}</span></label>' for i, t in enumerate(["Morning", "Lunchtime", "Afternoon", "Evening"]))}</div></div>
       <div class="field full"><label for="c-about">What would you like to talk about? <small>(optional)</small></label><textarea id="c-about" name="message" rows="3" placeholder="e.g. We run Google Ads but don’t know if they work"></textarea></div>
       {consent.replace('name="consent"', 'name="consent" id="c-consent"')}
-      <div class="full"><button class="btn coral" type="submit">{ic('cal')} Request my call</button></div>
+      <div class="full"><button class="btn dark" type="submit">{ic('cal')} Request my call</button></div>
       <div class="form-msg" role="status" aria-live="polite"></div>
     </form>
     <form class="form" id="panel-msg" role="tabpanel" aria-labelledby="tab-msg" data-form="msg" data-to="{EMAIL}" hidden novalidate>
@@ -391,7 +391,7 @@ contact = f'''
         {"".join(f"<option>{o}</option>" for o in ["Google Ads", "A new website or website changes", "Instagram & Facebook ads", "Design & print", "Booking system / tech help", "Not sure yet"])}</select></div>
       <div class="field full"><label for="m-msg">Message</label><textarea id="m-msg" name="message" required></textarea></div>
       {consent.replace('name="consent"', 'name="consent" id="m-consent"')}
-      <div class="full"><button class="btn coral" type="submit">{ic('mail')} Send message</button></div>
+      <div class="full"><button class="btn dark" type="submit">{ic('mail')} Send message</button></div>
       <div class="form-msg" role="status" aria-live="polite"></div>
     </form>
   </div>
