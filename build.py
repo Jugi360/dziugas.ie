@@ -2,10 +2,12 @@
 """Builds the dziugas.ie pages. Edit the text here, run `python3 build.py`, and upload the folder.
 Every page gets the same header, footer and SEO tags, so nothing drifts out of step.
 The contact email comes from the SITE_EMAIL environment variable (set it before building)."""
-import json, os, datetime
+import json, os, datetime, re
 
 SITE = "https://dziugas.ie"
 EMAIL = os.environ.get("SITE_EMAIL", "hello@dziugas.ie")
+if not re.fullmatch(r"[A-Za-z0-9._+%-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", EMAIL):
+    raise SystemExit("SITE_EMAIL must be a valid contact mailbox")
 LINKEDIN = "https://www.linkedin.com/in/dziugas-lukasevicius"
 NAME = "Dziugas Lukasevicius"
 YEAR = datetime.date.today().year
@@ -33,6 +35,7 @@ NAV = [("services.html", "Services"), ("portal.html", "Client portal"), ("work.h
 def page(file, title, desc, body, current=None, extra_head=""):
     canon = SITE + "/" + ("" if file == "index.html" else file)
     nav = "".join(f'<a href="{h}"{" aria-current=\"page\"" if h == current else ""}>{t}</a>' for h, t in NAV)
+    page_base = '<meta name="robots" content="noindex,follow">\n' if file == "404.html" else ""
     ld = {
       "@context": "https://schema.org", "@type": "ProfessionalService", "name": "Dziugas — Digital marketing & websites",
       "url": SITE, "email": EMAIL, "founder": {"@type": "Person", "name": NAME, "sameAs": [LINKEDIN]},
@@ -46,10 +49,9 @@ def page(file, title, desc, body, current=None, extra_head=""):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
-<meta name="claude:search" content="The website of a Dublin freelance digital marketer: Google Ads, websites, Instagram and Facebook ads, design and a client results app for clinics and local businesses. Light white and grey minimal design with a phone mock-up, service cards, a case study and contact and book-a-call forms. Like an agency or freelancer portfolio site.">
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{canon}">
-<meta name="theme-color" content="#f6f7fb">
+{page_base}<meta name="theme-color" content="#f6f7fb">
 <meta property="og:type" content="website"><meta property="og:site_name" content="dziugas.ie">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}">
 <meta property="og:url" content="{canon}"><meta property="og:image" content="{SITE}/assets/img/og.png">
@@ -57,6 +59,8 @@ def page(file, title, desc, body, current=None, extra_head=""):
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Dziugas">
 <link rel="preload" href="assets/fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css">
@@ -74,7 +78,7 @@ def page(file, title, desc, body, current=None, extra_head=""):
 </main>
 <footer class="foot"><div class="wrap">
   <div><a class="logo" href="index.html"><span class="mark">D</span><span>dziugas<i>.ie</i></span></a>
-    <p>Google Ads, websites and social ads for clinics and local businesses in Dublin and Meath, with your results in your own app.</p></div>
+    <p>Google Ads, websites and social ads for clinics and local businesses in Dublin and Meath, with clear reporting on your results.</p></div>
   <div><h4>Pages</h4><ul>{"".join(f'<li><a href="{h}">{t}</a></li>' for h, t in NAV)}</ul></div>
   <div><h4>Get in touch</h4><ul>
     <li><a href="mailto:{EMAIL}">{EMAIL}</a></li>
@@ -87,7 +91,10 @@ def page(file, title, desc, body, current=None, extra_head=""):
 </body>
 </html>
 '''
-    with open(file, "w") as f: f.write(html)
+    if file == "404.html":
+        # GitHub Pages serves this at arbitrary missing paths on the custom domain.
+        html = re.sub(r'((?:href|src)=")(?![a-z]+:|[#/])', r'\1/', html)
+    with open(file, "w", encoding="utf-8") as f: f.write(html)
 
 def cta(title="Let’s see what your ads could be doing", text="Book a free 20-minute call. I’ll look at your website and ads first, so you get real ideas, not a sales pitch."):
     return f'''<section class="band"><div class="wrap"><div class="cta reveal">
@@ -95,12 +102,12 @@ def cta(title="Let’s see what your ads could be doing", text="Book a free 20-m
   <a class="btn dark" href="contact.html#call">{ic('cal')} Book a free call</a></div></div></section>'''
 
 SERVICES = [
-  ("search", "Google Ads", "Campaigns built around the treatments and services you actually want more of, with every call and enquiry tracked.", "services.html#google-ads"),
+  ("search", "Google Ads", "Campaigns built around the treatments and services you actually want more of, with call and enquiry tracking where supported.", "services.html#google-ads"),
   ("web", "Websites", "Fast, mobile-first websites built from scratch, or fixes to the one you have, so visitors turn into bookings.", "services.html#websites"),
   ("social", "Instagram & Facebook ads", "Ads that show real work and real offers to people near you, with a clear next step to book.", "services.html#social"),
   ("design", "Design & print", "Posters, treatment plans, price lists and leaflets that match your brand.", "services.html#design"),
   ("tools", "Booking & tech help", "Booking systems like Dentally, tracking sheets and the small tech jobs nobody has time for.", "services.html#tech"),
-  ("phone", "Your own results app", "See your leads, spend and updates on your phone, chat with me and get urgent help with one tap.", "portal.html"),
+  ("phone", "Your own results app", "Preview the planned client dashboard, chat and help tools for managing your marketing.", "portal.html"),
 ]
 def service_cards():
     out = []
@@ -112,17 +119,17 @@ def service_cards():
 FAQ = [
   ("How much does it cost?", "It depends on what you need, so I don’t use one price list. Usually there’s a one-off setup fee and a monthly management fee, agreed in writing before anything starts. Your ad budget is paid straight to Google or Meta, so you always see exactly what’s spent on ads. After a free call you get a clear quote."),
   ("Can I try it before committing?", "Yes. We can start with a short trial period and a review at the end, so you see how it performs before deciding on anything longer."),
-  ("How soon will I see results?", "Ads can bring calls within days of going live. The first few weeks are about learning which searches bring real patients or customers, then cutting the waste. You’ll see each step in your app."),
+  ("How soon will I see results?", "Ads can bring calls within days of going live. The first few weeks are about learning which searches bring real patients or customers, then cutting the waste. I’ll share progress with you."),
   ("Do you work with businesses outside Dublin?", "I’m based in Dublin and work with clinics and businesses across Dublin and Meath, and I meet in person where it helps. Ads and websites can be managed for anywhere in Ireland."),
   ("What do you need from me?", "Access to your Google Ads account (or I’ll set one up in your name), your website login if there’s website work, and 20 minutes to tell me which services you want more of."),
-  ("Do you handle patient information?", "No. I work with ad and website numbers only. Patient details stay in your own systems, and the client app reminds everyone not to share health information in chat."),
+  ("Do you handle patient information?", "No. I work with ad and website numbers only. Patient details stay in your own systems. Please do not include patient details or health information in any enquiry or message."),
 ]
 def faq_html(items=FAQ):
     return '<div class="faq">' + "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in items) + "</div>"
 def faq_ld(items=FAQ):
     return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in items]}) + "</script>\n"
 
-# Shown only once js/reviews.js has real reviews in it.
+# Shown only once js/site.js has real reviews in it.
 REVIEWS_BLOCK = '''<section class="band soft" id="reviews" hidden><div class="wrap center">
   <p class="kicker">Reviews</p><h2>What clients say</h2><div class="reviews" data-reviews></div></div></section>'''
 
@@ -132,9 +139,9 @@ home = f'''
   <div class="hero-copy">
     <p class="kicker">Google Ads · Websites · Social ads</p>
     <h1>More bookings from Google, <em>without the guesswork.</em></h1>
-    <p class="lead">I’m Dziugas, a Dublin-based digital marketer for clinics and local businesses. I run your ads and website, show you every result in your own app, and answer when you message.</p>
+    <p class="lead">I’m Dziugas, a Dublin-based digital marketer for clinics and local businesses. I run your ads and website, report on your results, and answer when you message.</p>
     <div class="btns"><a class="btn coral" href="contact.html#call">{ic('cal')} Book a free call</a><a class="btn line" href="services.html">See what I do</a></div>
-    <ul class="hero-points"><li>{ic('check')} Free one-page ads plan</li><li>{ic('check')} Every lead tracked</li><li>{ic('check')} One person, fast replies</li></ul>
+    <ul class="hero-points"><li>{ic('check')} Free one-page ads plan</li><li>{ic('check')} Lead tracking</li><li>{ic('check')} One person, fast replies</li></ul>
   </div>
   <div class="hero-art" aria-label="Example of the client results app on a phone">
     <div class="phone"><img src="assets/img/portal-dashboard.webp" alt="Client app showing leads, cost per lead and ad spend for the month" width="390" height="600" fetchpriority="high"></div>
@@ -169,18 +176,18 @@ home = f'''
     <li class="reveal"><h3>Free call</h3><p>20 minutes about your business, the services you want more of and what’s worked before.</p></li>
     <li class="reveal"><h3>Free ads plan</h3><p>A one-page plan: campaigns, keywords, budget and what results to expect. Yours to keep.</p></li>
     <li class="reveal"><h3>Build & launch</h3><p>I set up tracking, campaigns and any website changes, and you approve before anything goes live.</p></li>
-    <li class="reveal"><h3>Review & improve</h3><p>Weekly checks, monthly figures in your app, and a straight answer to “is this working?”</p></li>
+    <li class="reveal"><h3>Review & improve</h3><p>Weekly checks, monthly figures, and a straight answer to “is this working?”</p></li>
   </ol>
 </div></section>
 
 <section class="band"><div class="wrap split">
-  <div class="reveal"><p class="kicker">Included with management</p><h2>Your results, in your own app</h2>
-    <p class="lead">No more waiting for a PDF. Your business gets its own app in your colours, on your phone and laptop.</p>
-    {ticks(["Leads, calls, spend and cost per lead, month by month", "Chat with me, with a notification for every reply", "An <b>Urgent help</b> button when the website or ads need fixing fast", "Private to your business: you only ever see your own data"])}
-    <div class="btns"><a class="btn dark" href="portal.html">See the app</a></div></div>
+  <div class="reveal"><p class="kicker">Client portal preview</p><h2>Your results, in your own app</h2>
+    <p class="lead">A preview of how your marketing results could look on your phone or laptop. Access and features are agreed and tested during onboarding.</p>
+    {ticks(["Leads, calls, spend and cost per lead, month by month", "Chat and notifications (planned)", "An <b>Urgent help</b> button (planned)", "Separate, authenticated client access before live use"])}
+    <div class="btns"><a class="btn dark" href="portal.html">Preview the app</a></div></div>
   <div class="shots two reveal" style="margin-top:0">
-    <figure class="shot"><div class="frame"><img src="assets/img/portal-chat.webp" alt="Chat between the business and Dziugas in the app" loading="lazy" width="390" height="780"></div><figcaption>Chat<small>Notifications both ways</small></figcaption></figure>
-    <figure class="shot"><div class="frame"><img src="assets/img/portal-urgent.webp" alt="Urgent help screen with topics and reply hours" loading="lazy" width="390" height="780"></div><figcaption>Urgent help<small>One tap, straight to my phone</small></figcaption></figure>
+    <figure class="shot"><div class="frame"><img src="assets/img/portal-chat.webp" alt="Chat between the business and Dziugas in the app" loading="lazy" width="390" height="780"></div><figcaption>Chat<small>Notification preview</small></figcaption></figure>
+    <figure class="shot"><div class="frame"><img src="assets/img/portal-urgent.webp" alt="Urgent help screen with topics and reply hours" loading="lazy" width="390" height="780"></div><figcaption>Urgent help<small>Help request preview</small></figcaption></figure>
   </div>
 </div></section>
 
@@ -204,7 +211,7 @@ home = f'''
 <section class="band"><div class="wrap"><div class="center"><p class="kicker">Questions</p><h2>Good to know</h2></div>{faq_html()}</div></section>
 {cta()}
 '''
-page("index.html", "Dziugas | Google Ads & websites for clinics in Dublin", "Dublin-based Google Ads, websites and social media ads for dental clinics, orthodontists and local businesses — with your results in your own app.", home, extra_head=faq_ld())
+page("index.html", "Dziugas | Google Ads & websites for clinics in Dublin", "Dublin-based Google Ads, websites and social media ads for dental clinics, orthodontists and local businesses — with clear reporting on your results.", home, extra_head=faq_ld())
 
 # ------------------------------------------------------------------ SERVICES
 def svc(id_, icn, title, forwho, intro, items):
@@ -221,7 +228,7 @@ services = f'''
   "Ad copy written for your offers, like free consultations",
   "Tracking for calls, forms and online bookings",
   "Weekly checks, including blocking Google’s auto-applied changes",
-  "Monthly figures and updates in your client app"])}
+  "Monthly figures and updates"])}
 {svc("websites", "web", "Websites", "For new businesses, tired websites and campaigns that need a landing page.", "Clean, fast websites built from scratch, or careful edits to the site you already have (WordPress and Elementor included).", [
   "Mobile-first design that loads fast",
   "Clear booking and call buttons on every page",
@@ -233,7 +240,7 @@ services = f'''
   "Campaign setup and audience targeting by area",
   "Ad images and short copy that fit your brand",
   "Offer and seasonal campaigns",
-  "Results reported next to your Google Ads in the same app"])}
+  "Results reported alongside your Google Ads"])}
 {svc("design", "design", "Design & print", "For anything your patients or customers will hold or see on the wall.", "Simple, professional design that matches your brand.", [
   "Posters for services and offers",
   "Treatment plan and price list layouts",
@@ -243,12 +250,12 @@ services = f'''
   "Booking systems like Dentally: setup, booking links and website buttons",
   "Spreadsheets to track enquiries and where patients come from",
   "Google Business Profile and small website fixes",
-  "Quick help when something breaks, through the Urgent help button"])}
-{svc("portal", "phone", "Your own results app", "Included with ongoing management.", "Your figures, updates and a direct line to me, in an app with your business’s colours.", [
+  "Quick help when something breaks"])}
+{svc("portal", "phone", "Your own results app", "Preview for ongoing management.", "A look at the planned client portal, with your figures, updates and a direct line to me.", [
   "Monthly leads, calls, spend and cost per lead",
   "Updates on what I changed and why",
-  "Chat with notifications both ways",
-  "Urgent help button with my working hours shown"])}
+  "Chat and notifications (planned)",
+  "Urgent help button (planned)"])}
 <p class="center" style="margin-top:24px"><a class="btn dark" href="portal.html">See the app in detail</a></p>
 </div></section>
 {cta("Not sure what you need?", "Tell me about your business on a free call. I’ll tell you honestly what I’d do first, even if it’s small.")}
@@ -258,17 +265,17 @@ page("services.html", "Services | Google Ads, websites & social ads — Dziugas"
 # ------------------------------------------------------------------ PORTAL
 portal = f'''
 <section class="page-head"><div class="wrap"><p class="kicker">Client portal</p><h1>Know exactly what your marketing is doing, any time</h1>
-  <p class="lead">Every client on ongoing management gets their own app. It installs on your phone like a normal app, and works on your laptop too.</p></div></section>
+  <p class="lead">This is a preview of the client app planned for ongoing management. Access and features are confirmed during onboarding.</p></div></section>
 <section class="band"><div class="wrap">
   <div class="shots">
     <figure class="shot reveal"><div class="frame"><img src="assets/img/portal-dashboard.webp" alt="Dashboard with monthly leads, cost per lead and a chart" width="390" height="780"></div><figcaption>Dashboard<small>Month by month, with a chart</small></figcaption></figure>
-    <figure class="shot reveal"><div class="frame"><img src="assets/img/portal-chat.webp" alt="Chat screen" loading="lazy" width="390" height="780"></div><figcaption>Chat<small>Replies arrive as notifications</small></figcaption></figure>
-    <figure class="shot reveal"><div class="frame"><img src="assets/img/portal-urgent.webp" alt="Urgent help screen" loading="lazy" width="390" height="780"></div><figcaption>Urgent help<small>Straight to my phone</small></figcaption></figure>
+    <figure class="shot reveal"><div class="frame"><img src="assets/img/portal-chat.webp" alt="Chat screen" loading="lazy" width="390" height="780"></div><figcaption>Chat<small>Notification preview</small></figcaption></figure>
+    <figure class="shot reveal"><div class="frame"><img src="assets/img/portal-urgent.webp" alt="Urgent help screen" loading="lazy" width="390" height="780"></div><figcaption>Urgent help<small>Help request preview</small></figcaption></figure>
   </div>
-  <p class="note center">Screens from the app with example data.</p>
+  <p class="note center">Preview screens with example data. No live client account is accessible from this public page.</p>
 </div></section>
 <section class="band soft"><div class="wrap split">
-  <div class="reveal"><h2>What’s inside</h2><p class="lead">Simple on purpose: the numbers that matter, and a quick way to reach me.</p></div>
+  <div class="reveal"><h2>Planned features</h2><p class="lead">Simple on purpose: the numbers that matter, and a quick way to reach me.</p></div>
   <div class="reveal">{ticks([
     "<b>Results dashboard:</b> leads, calls, clicks, ad spend and cost per lead, compared with last month",
     "<b>Updates:</b> short notes on what I changed and why, with a notification when there’s a new one",
@@ -279,14 +286,14 @@ portal = f'''
 </div></section>
 <section class="band"><div class="wrap center"><h2>Good to know</h2>
 {faq_html([
-  ("Does it cost extra?", "No. The app is included for clients on ongoing management."),
-  ("Do I need to download anything from the App Store?", "No. You open a link, tap “Add to Home Screen”, and it works like an app, including notifications on iPhone and Android."),
-  ("Who can see my data?", "Only you, the people from your business you choose, and me. Each business is kept separate in the database itself, not just hidden on screen."),
-  ("Is the urgent button 24/7?", "It shows my working hours right next to the button. Outside those hours I pick requests up first thing, and you can always call."),
+  ("Does it cost extra?", "The intention is to include the portal with ongoing management, once its live access and features are confirmed."),
+  ("Do I need to download anything from the App Store?", "The public website can be added to your home screen using your browser’s install option, where supported. The separate client app’s installation and notifications will be confirmed during onboarding."),
+  ("Who can see my data?", "Client access will only be enabled after separate, authenticated business accounts and data isolation have been verified. This public page shows example data only."),
+  ("Is the urgent button 24/7?", "Please use the agreed support contact and working hours until the portal’s alert delivery is confirmed."),
 ])}</div></section>
-{cta("Want this for your business?", "Book a free call and I’ll show you the app live on your phone.")}
+{cta("Want this for your business?", "Book a free call and I’ll walk you through the app preview and discuss the features you need.")}
 '''
-page("portal.html", "Client portal | Your marketing results in one app — Dziugas", "Every client gets their own app: monthly leads, cost per lead and spend, updates, chat with notifications and an urgent help button.", portal, "portal.html")
+page("portal.html", "Client portal | Your marketing results in one app — Dziugas", "Preview the planned client portal: monthly leads, cost per lead and spend, updates, chat and urgent help.", portal, "portal.html")
 
 # ------------------------------------------------------------------ WORK
 work = f'''
@@ -311,7 +318,7 @@ work = f'''
 <section class="band soft"><div class="wrap">
   <p class="kicker">Built in-house</p><h2>Apps and tools</h2>
   <div class="cards">
-    <a class="card feature reveal" href="portal.html"><span class="ic">{ic('phone')}</span><h3>Client results app</h3><p>A multi-client app with dashboards, chat, phone notifications and an urgent help button, with each business’s data kept separate.</p><span class="more">See it →</span></a>
+    <a class="card feature reveal" href="portal.html"><span class="ic">{ic('phone')}</span><h3>Client results app</h3><p>Preview of a planned client app with dashboards, chat, notifications and urgent help. Live business access is verified before use.</p><span class="more">See it →</span></a>
     <div class="card reveal"><span class="ic">{ic('phone')}</span><h3>Personal collection app</h3><p>A custom phone app with barcode and photo scanning, cloud sync between two phones, push notifications and offline use.</p></div>
     <div class="card reveal"><span class="ic">{ic('web')}</span><h3>Websites from scratch</h3><p>Hand-built, fast websites, including this one: no page builders, no bloat.</p></div>
   </div>
@@ -345,7 +352,7 @@ about = f'''
   <div class="cards">
     <div class="card reveal"><h3>One person</h3><p>You deal with me directly, from the first call to every monthly update. No account managers passing messages along.</p></div>
     <div class="card reveal"><h3>Plain English</h3><p>No jargon in reports. Every month: what happened, what I changed, and what I’d do next.</p></div>
-    <div class="card reveal"><h3>Your accounts, your data</h3><p>Your ad budget goes straight to Google or Meta, and you can see every figure in your own app.</p></div>
+    <div class="card reveal"><h3>Your accounts, your data</h3><p>Your ad budget goes straight to Google or Meta, and I’ll report on the results with you.</p></div>
   </div></div></section>
 {cta()}
 '''
@@ -358,11 +365,12 @@ contact = f'''
   <p class="lead">Send a message or book a free 20-minute call. I usually reply the same working day.</p></div></section>
 <section class="band"><div class="wrap contact-grid">
   <div>
+    <noscript><p>JavaScript is required for the booking forms. Please email <a href="mailto:{EMAIL}">{EMAIL}</a> instead.</p><style>.contact-grid .tabs,.contact-grid form{{display:none!important}}</style></noscript>
     <div class="tabs" role="tablist" aria-label="How to get in touch">
-      <button role="tab" id="tab-call" aria-controls="panel-call" aria-selected="true" data-tab="call">Book a free call</button>
-      <button role="tab" id="tab-msg" aria-controls="panel-msg" aria-selected="false" data-tab="msg">Send a message</button>
+      <button type="button" role="tab" tabindex="0" id="tab-call" aria-controls="panel-call" aria-selected="true" data-tab="call">Book a free call</button>
+      <button type="button" role="tab" tabindex="-1" id="tab-msg" aria-controls="panel-msg" aria-selected="false" data-tab="msg">Send a message</button>
     </div>
-    <form class="form" id="panel-call" role="tabpanel" aria-labelledby="tab-call" data-form="call" data-to="{EMAIL}" novalidate>
+    <form class="form" id="panel-call" role="tabpanel" aria-labelledby="tab-call" data-form="call" data-to="{EMAIL}" method="post" action="https://formsubmit.co/{EMAIL}">
       <input type="hidden" name="_subject" value="New call booking from dziugas.ie">
       <input type="hidden" name="type" value="Call booking">
       <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -370,16 +378,17 @@ contact = f'''
       <div class="field"><label for="c-biz">Business or clinic</label><input id="c-biz" name="business" autocomplete="organization" required></div>
       <div class="field"><label for="c-phone">Phone number <small>(I’ll call you)</small></label><input id="c-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></div>
       <div class="field"><label for="c-email">Email</label><input id="c-email" name="email" type="email" autocomplete="email" required></div>
-      <div class="field full"><label>Best days <small>(pick any)</small></label><div class="chips">
+      <div class="field full"><label id="c-days-label">Best days <small>(pick any)</small></label><div class="chips" role="group" aria-labelledby="c-days-label">
         {"".join(f'<label><input type="checkbox" name="days" value="{d}" id="c-day-{d.lower()}"><span>{d}</span></label>' for d in ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"])}</div></div>
-      <div class="field full"><label>Best time</label><div class="chips">
+      <div class="field full"><label id="c-time-label">Best time</label><div class="chips" role="radiogroup" aria-labelledby="c-time-label">
         {"".join(f'<label><input type="radio" name="time" value="{t}" id="c-time-{t.lower()}"{" checked" if i == 0 else ""}><span>{t}</span></label>' for i, t in enumerate(["Morning", "Lunchtime", "Afternoon", "Evening"]))}</div></div>
       <div class="field full"><label for="c-about">What would you like to talk about? <small>(optional)</small></label><textarea id="c-about" name="message" rows="3" placeholder="e.g. We run Google Ads but don’t know if they work"></textarea></div>
+      <p class="note full">Please do not include patient names, health details or other sensitive information.</p>
       {consent.replace('name="consent"', 'name="consent" id="c-consent"')}
       <div class="full"><button class="btn dark" type="submit">{ic('cal')} Request my call</button></div>
       <div class="form-msg" role="status" aria-live="polite"></div>
     </form>
-    <form class="form" id="panel-msg" role="tabpanel" aria-labelledby="tab-msg" data-form="msg" data-to="{EMAIL}" hidden novalidate>
+    <form class="form" id="panel-msg" role="tabpanel" aria-labelledby="tab-msg" data-form="msg" data-to="{EMAIL}" method="post" action="https://formsubmit.co/{EMAIL}" hidden>
       <input type="hidden" name="_subject" value="New message from dziugas.ie">
       <input type="hidden" name="type" value="Message">
       <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -390,6 +399,7 @@ contact = f'''
       <div class="field full"><label for="m-help">I’m interested in</label><select id="m-help" name="interest">
         {"".join(f"<option>{o}</option>" for o in ["Google Ads", "A new website or website changes", "Instagram & Facebook ads", "Design & print", "Booking system / tech help", "Not sure yet"])}</select></div>
       <div class="field full"><label for="m-msg">Message</label><textarea id="m-msg" name="message" required></textarea></div>
+      <p class="note full">Please do not include patient names, health details or other sensitive information.</p>
       {consent.replace('name="consent"', 'name="consent" id="m-consent"')}
       <div class="full"><button class="btn dark" type="submit">{ic('mail')} Send message</button></div>
       <div class="form-msg" role="status" aria-live="polite"></div>
@@ -414,7 +424,8 @@ privacy = f'''
 <h2>What I collect</h2>
 <ul><li>What you type into the contact or call-booking forms: your name, email, phone number, business name, website and message.</li>
 <li>Basic technical logs kept by the website host (GitHub Pages), such as IP address, for security.</li></ul>
-<p>This website uses <b>no tracking cookies and no analytics</b>. Fonts are stored on this website, so loading a page doesn’t send your details to Google.</p>
+<p>This website uses <b>no tracking cookies and no analytics</b>. Fonts are stored on this website, so loading a page doesn’t send your details to Google. If your browser supports installation, public pages and assets may be stored locally for offline reading. Your form submissions are not cached by the website.</p>
+<p>Please do not send patient names or health information via these forms.</p>
 <h2>Why I use it</h2>
 <p>Only to reply to you, arrange the call you asked for, and prepare a quote. The legal basis is taking steps at your request before a possible contract, and my legitimate interest in answering enquiries. I never sell your details or add you to a mailing list.</p>
 <h2>Who else handles it</h2>
@@ -442,5 +453,7 @@ today = datetime.date.today().isoformat()
 with open("sitemap.xml", "w") as f:
     f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{SITE}/{p}</loc><lastmod>{today}</lastmod></url>\n" for p in pages) + "</urlset>\n")
 with open("robots.txt", "w") as f: f.write(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
-with open("CNAME", "w") as f: f.write("dziugas.ie\n")
+# Avoid modifying the custom-domain configuration until registration is ready.
+if os.environ.get("SITE_ENABLE_CNAME") == "1":
+    with open("CNAME", "w") as f: f.write("dziugas.ie\n")
 print("built", len(pages) + 1, "pages")
