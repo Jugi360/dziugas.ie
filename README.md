@@ -1,21 +1,29 @@
-# dziugas.ie
+# dziugas.ie — static public marketing website
 
-Plain HTML/CSS/JS website, hosted free on GitHub Pages at dziugas.ie.
+The existing plain HTML/CSS/JS design remains intact. No client data or credentials belong in this public repository. The public website and the private client application are separate.
 
-- Edit text in `build.py`, then run `SITE_EMAIL=you@example.com python3 build.py` (sets the contact email everywhere).
-- Add real client reviews (with permission) to the `REVIEWS` list at the top of `js/site.js` — the Reviews section appears by itself.
+## Local development (no deployment)
+
+- Edit page content in `build.py`, then run `python3 build.py` from the repository root (Python 3.12+).
+- To prepare a confirmed contact inbox, use `SITE_EMAIL=your-confirmed-address@example.com python3 build.py`. The public enquiry address defaults to `dziugas.ie@gmail.com`.
+- The build does **not** create or change a custom domain unless `SITE_ENABLE_CNAME=1` is explicitly supplied. Do not enable that option or GitHub Pages while registration is pending.
+- Preview from the repository root: `python3 -m http.server 8000`. Open http://localhost:8000. Do not submit a real contact form during local tests.
+- Run `python3 tests/check_site.py` and `node tests/check_behaviour.cjs` to validate the local files and simulated form/cache behaviour.
+- Add real client reviews (with permission) to the `REVIEWS` list at the top of `js/site.js`. The Reviews section remains hidden until there are reviews.
 - Your photo: add `assets/img/dziugas.jpg` and follow the note in about.html.
-- Forms go through FormSubmit to your inbox. The very first form sent from the live site triggers an activation email — click it once.
+- `manifest.webmanifest`, the site logo icons and a scoped service worker prepare the **public portfolio** for optional home-screen installation from supported browsers. Network-first public static resources only are cached; contact submissions, third-party resources and unlisted paths are never intercepted. Installation still requires verification on the intended HTTPS host and device. Bump the service worker cache version if public assets change.
 
-## Going live
-1. GitHub: new public repo `Jugi360/dziugas.ie` → upload everything in this folder (the `CNAME` file must be included).
-   Don't use a repo called `jugi360.github.io` — a custom domain there would move Shelfie's address too.
-2. Repo → Settings → Pages → Deploy from branch → main / root. Custom domain: `dziugas.ie`.
-3. Blacknight → Domains → dziugas.ie → DNS: add
-   - A  @  185.199.108.153
-   - A  @  185.199.109.153
-   - A  @  185.199.110.153
-   - A  @  185.199.111.153
-   - CNAME  www  jugi360.github.io
-   (delete any existing A record for @ that Blacknight added as a "parking" page)
-4. Wait for GitHub to show the DNS check as successful, then tick **Enforce HTTPS**.
+## Launch checklist — wait until domain registration is complete
+
+- [ ] Verify rights to use the domain and that registration and DNS access are active.
+- [ ] Confirm the real contact inbox, rebuild using it, and verify that the displayed email and form recipient match.
+- [ ] Review the existing case study statements against real campaign evidence. Publish only supported outcomes with any required client permission. Verify privacy/processors, business status and support expectations as actually operated.
+- [ ] Verify that separate private client portal authentication, tenant isolation, reporting, chat, alerts, install flow and notification delivery work on test accounts. The public portal page currently shows example screenshots and **is not a sign-in or live client app**. Do not add a real client link or expose client records until these checks pass. Use only a verified public URL for each app; never put access tokens in links or the public repository.
+- [ ] When ready to publish, review/merge the approved launch branch. Confirm the GitHub project repository `Jugi360/dziugas.ie` (do not switch Shelfie to another address).
+- [ ] Only at launch, run `SITE_ENABLE_CNAME=1 SITE_EMAIL=your-confirmed-address@example.com python3 build.py` if using GitHub Pages with the custom domain. Commit the generated `CNAME` and verified pages to the approved publication branch.
+- [ ] Configure Pages deployment from that branch / root and add `dziugas.ie` as its custom domain. Verify the currently recommended DNS records with GitHub and Blacknight before editing them. Do not modify DNS or Pages during development.
+- [ ] Confirm DNS ownership/check and HTTPS. Verify root and www redirects, 404 handling, navigation, mobile layout, and canonical URLs. Public website installation can be tested using Safari's Add to Home Screen menu or the supported browser's install option; the separate authenticated app needs its own checks.
+- [ ] Verify both contact flows prepare email drafts to the public address. This release does not submit enquiries through a form provider; visitors send the draft from their email app.
+- [ ] Submit the sitemap to Search Console only after launch; verify indexing and monitor enquiries.
+
+The public site does not use or deploy the separate private client backend.
