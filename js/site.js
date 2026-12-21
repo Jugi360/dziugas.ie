@@ -119,14 +119,113 @@
         if (!res.ok || out.success === false) throw new Error(out.message || 'send failed');
         form.querySelectorAll('input:not([type=hidden]):not([type=radio]):not([type=checkbox]), textarea').forEach((el) => { el.value = ''; });
         form.querySelectorAll('input[type=checkbox]').forEach((el) => { el.checked = false; });
+        document.dispatchEvent(new CustomEvent('dz:sent', { detail: form.dataset.form === 'call' ? 'Call request sent' : 'Message sent' }));
         say('ok', form.dataset.form === 'call'
           ? '<b>Thanks — your call request is in.</b> I’ll ring you at one of the times you picked. If it’s urgent, email me directly.'
           : '<b>Thanks — your message is on its way.</b> I’ll reply by email as soon as I can.');
       } catch (err) {
+        document.dispatchEvent(new CustomEvent('dz:failed', { detail: 'Form did not send' }));
         say('bad', `Sorry, that didn’t send. <a href="${esc(fallback())}">Send it by email instead</a> — it opens a filled-in email in your email app.`);
       } finally {
         if (btn) { btn.disabled = false; btn.innerHTML = label; }
       }
     });
   });
+}
+
+// ---------- Visitor stats (no cookies, nothing stored on the visitor's device, no IP addresses kept) ----------
+// Sends page views, clicks, sections seen, time on page, scroll depth and form sends to Dziugas's private stats.
+// Read them in the Clinic Portal: portal.dziugas.ie → Clinics → Website.
+{
+  const URL = 'https://tpnxyhmvsjbbumumwidz.supabase.co/rest/v1/rpc/site_track';
+  const KEY = 'sb_publishable_FvpbWH8fnz8VnHcvactswQ_sRLfR1pD';
+  const qs = new URLSearchParams(location.search);
+  let off = false;
+  try {
+    // dziugas.ie/?notrack=1 on your own phone/computer stops your own visits being counted (?notrack=0 undoes it)
+    if (qs.has('notrack')) { if (qs.get('notrack') === '0') localStorage.removeItem('dz-notrack'); else localStorage.setItem('dz-notrack', '1'); }
+    off = localStorage.getItem('dz-notrack') === '1';
+  } catch (e) { /* storage blocked: count normally */ }
+  const local = /^(localhost|127\.|\[::1\])/.test(location.hostname) || location.protocol === 'file:';
+  if (!off && !local && !navigator.webdriver) {
+    const page = Math.random().toString(36).slice(2, 12);
+    const path = location.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '') || '/';
+    const queue = [];
+    const base = { page, path };
+    const send = (beacon) => {
+      if (!queue.length) return;
+      const body = JSON.stringify({ events: queue.splice(0, 60) });
+      fetch(URL, { method: 'POST', keepalive: beacon || body.length < 60000, headers: { apikey: KEY, 'Content-Type': 'application/json' }, body }).catch(() => {});
+    };
+    let timer = 0;
+    const track = (ev, now) => {
+      queue.push({ ...base, ...ev });
+      clearTimeout(timer);
+      if (now || queue.length >= 20) send(); else timer = setTimeout(send, 4000);
+    };
+    const short = (s, n = 80) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
+
+    // 1) page view
+    let ref = '';
+    try { if (document.referrer) { const r = new window.URL(document.referrer); if (r.host !== location.host) ref = r.host + r.pathname; } } catch (e) {}
+    track({
+      type: 'view', referrer: ref,
+      utm_source: qs.get('utm_source') || (qs.has('gclid') ? 'google' : qs.has('fbclid') ? 'facebook' : ''),
+      utm_medium: qs.get('utm_medium') || (qs.has('gclid') ? 'cpc' : ''),
+      utm_campaign: qs.get('utm_campaign') || '',
+      tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || ''), lang: navigator.language || '',
+      screen: Math.round(window.innerWidth || 0),
+    }, true);
+
+    // 2) every click on a link, button, menu, tab, image or anything marked data-track
+    document.addEventListener('click', (e) => {
+      const el = e.target.closest('a, button, summary, [role=button], [role=tab], [data-track], input[type=submit], label, img');
+      if (!el) return;
+      const sec = el.closest('section, header, footer, nav');
+      const where = sec ? short((sec.querySelector('h1, h2, h3') || {}).textContent || sec.tagName.toLowerCase(), 40) : '';
+      const what = short(el.dataset.track || el.getAttribute('aria-label') || el.textContent || el.alt || el.getAttribute('title') || el.tagName.toLowerCase(), 60);
+      const label = where && where !== what ? `${what} · ${where}` : what;
+      const href = el.getAttribute('href') || '';
+      if (/^tel:/.test(href)) return track({ type: 'click', label: `Phone tap: ${what}`, target: 'phone' }, true);
+      if (/^mailto:/.test(href)) return track({ type: 'click', label: `Email tap: ${what}`, target: 'email' }, true);
+      if (el.tagName === 'A' && el.host && el.host !== location.host) return track({ type: 'outbound', label, target: el.host + el.pathname }, true);
+      track({ type: 'click', label, target: href ? href.slice(0, 200) : '' }, el.tagName === 'A');
+    }, true);
+
+    // 3) which sections people actually scroll to and look at
+    if ('IntersectionObserver' in window) {
+      const seen = new Set();
+      const io = new IntersectionObserver((items) => items.forEach((it) => {
+        if (!it.isIntersecting) return;
+        const h = it.target.querySelector('h1, h2'); const name = short(h ? h.textContent : '', 60);
+        io.unobserve(it.target);
+        if (name && !seen.has(name)) { seen.add(name); track({ type: 'section', label: name }); }
+      }), { threshold: 0.35 });
+      document.querySelectorAll('main section, main > header, .hero, .page-head').forEach((s) => io.observe(s));
+    }
+
+    // 4) forms actually sent (never what was typed in them)
+    document.addEventListener('dz:sent', (e) => track({ type: 'form', label: e.detail }, true));
+    document.addEventListener('dz:failed', (e) => track({ type: 'error', label: e.detail }, true));
+    window.addEventListener('error', (e) => track({ type: 'error', label: short(e.message, 110) }));
+
+    // 5) time on screen and how far down they got, sent when they leave
+    let shown = document.visibilityState === 'visible' ? Date.now() : 0, secs = 0, depth = 0, left = false;
+    const measure = () => {
+      const d = document.documentElement, h = Math.max(d.scrollHeight - window.innerHeight, 1);
+      depth = Math.max(depth, Math.min(100, Math.round(100 * (window.scrollY || d.scrollTop) / h)));
+    };
+    measure();
+    window.addEventListener('scroll', measure, { passive: true });
+    const leave = () => {
+      if (shown) { secs += (Date.now() - shown) / 1000; shown = 0; }
+      if (left) return; left = true;
+      track({ type: 'leave', secs: Math.round(secs), scroll: depth }); send(true);
+    };
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') leave();
+      else { shown = Date.now(); if (left) { left = false; } }
+    });
+    window.addEventListener('pagehide', leave);
+  }
 }
