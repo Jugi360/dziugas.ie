@@ -73,12 +73,12 @@
     fromHash(); addEventListener('hashchange', fromHash);
   }
 
-  // forms: sent to the inbox through FormSubmit; if that fails, open the email app with everything filled in
+  // Prepare a draft without sending enquiry data to a form provider.
   $$('form[data-form]').forEach((form) => {
     const msg = $('.form-msg', form);
     const say = (cls, html) => { msg.className = 'form-msg ' + cls; msg.innerHTML = html; msg.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
     form.noValidate = true; // Custom validation with accessible feedback.
-    form.addEventListener('submit', async (e) => {
+    form.addEventListener('submit', (e) => {
       e.preventDefault();
       if ($('[name="_honey"]', form)?.value) return; // a bot filled the hidden box
       const bad = $$('[required]', form).find((el) => (el.type === 'checkbox' ? !el.checked : !el.value.trim()) || (el.type === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(el.value.trim())));
@@ -88,27 +88,9 @@
       }
       const data = Object.create(null);
       new FormData(form).forEach((v, k) => { if (k === '_honey' || k === 'consent') return; data[k] = data[k] ? data[k] + ', ' + v : v; });
-      data._template = 'table'; data._captcha = 'false';
-      if (data.email) data._replyto = data.email;
-      const button = $('[type=submit]', form); const label = button.innerHTML;
-      button.disabled = true; button.textContent = 'Sending…';
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 15000);
-      try {
-        const r = await fetch('https://formsubmit.co/ajax/' + encodeURIComponent(form.dataset.to), {
-          method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data), signal: controller.signal,
-        });
-        const j = await r.json();
-        if (!r.ok || !(j?.success === true || j?.success === 'true')) throw new Error('Submission was not confirmed');
-        form.reset();
-        say('ok', form.dataset.form === 'call'
-          ? '<b>Thanks — your call request was accepted by the form service.</b><br>I’ll be in touch shortly to confirm a time.'
-          : '<b>Thanks — your message was accepted by the form service.</b><br>I usually reply the same working day.');
-      } catch (err) {
-        const body = Object.entries(data).filter(([k]) => !k.startsWith('_')).map(([k, v]) => `${k}: ${v}`).join('\n');
-        const href = `mailto:${form.dataset.to}?subject=${encodeURIComponent(data._subject || 'Enquiry from dziugas.ie')}&body=${encodeURIComponent(body)}`;
-        say('bad', `The form service didn’t confirm the request. <a href="${esc(href)}">Send it by email instead</a> (it’s all filled in), or email <b>${esc(form.dataset.to)}</b>.`);
-      } finally { clearTimeout(timeout); button.disabled = false; button.innerHTML = label; }
+      const body = Object.entries(data).filter(([k]) => !k.startsWith('_')).map(([k, v]) => `${k}: ${v}`).join('\n');
+      const href = `mailto:${form.dataset.to}?subject=${encodeURIComponent(data._subject || 'Enquiry from dziugas.ie')}&body=${encodeURIComponent(body)}`;
+      say('ok', `<a href="${esc(href)}">Open the filled-in email draft</a>, then send it from your email app. Nothing has been sent yet.`);
     });
   });
 }

@@ -7,12 +7,12 @@ const root = path.resolve(__dirname, '..');
 const source = fs.readFileSync(path.join(root, 'js/site.js'), 'utf8');
 const worker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 
-async function formTest(response, expectAccepted) {
+async function formTest(kind) {
   let onSubmit, reset = false, calls = 0;
   const message = { className: '', innerHTML: '', scrollIntoView() {} };
   const button = { disabled: false, innerHTML: 'Submit' };
   const form = {
-    dataset: { form: 'msg', to: 'recipient@example.invalid' },
+    dataset: { form: kind, to: 'recipient@example.invalid' },
     querySelector(s) { return s === '.form-msg' ? message : s === '[type=submit]' ? button : null; },
     querySelectorAll() { return []; },
     addEventListener(name, fn) { if (name === 'submit') onSubmit = fn; },
@@ -25,19 +25,16 @@ async function formTest(response, expectAccepted) {
   };
   vm.runInNewContext(source, {
     document: doc, navigator: {}, window: {}, FormData: FormDataMock, AbortController,
-    setTimeout, clearTimeout, fetch: async (url, opts) => {
-      calls++; assert.equal(opts.method, 'POST');
-      assert.ok(url.startsWith('https://formsubmit.co/ajax/'));
-      return response;
-    }
+    fetch: async () => { calls++; throw Error('Enquiry data must not be sent over the network'); }
   });
   assert.equal(form.noValidate, true);
   await onSubmit({ preventDefault() {} });
-  assert.equal(calls, 1);
-  assert.equal(reset, expectAccepted);
-  assert.equal(button.disabled, false);
-  assert.equal(message.className, expectAccepted ? 'form-msg ok' : 'form-msg bad');
-  if (!expectAccepted) assert.match(message.innerHTML, /mailto:/);
+  assert.equal(calls, 0);
+  assert.equal(reset, false);
+  assert.equal(message.className, 'form-msg ok');
+  assert.match(message.innerHTML, /mailto:recipient@example.invalid/);
+  assert.match(message.innerHTML, /Synthetic%20test%20only/);
+  assert.match(message.innerHTML, /Nothing has been sent yet/);
 }
 
 async function workerTest() {
@@ -99,12 +96,8 @@ async function workerTest() {
   assert.deepEqual(deleted, ['dziugas-ie-public:' + scope + ':v0']);
 }
 (async () => {
-  await formTest({ ok: true, json: async () => ({ success: true }) }, true);
-  await formTest({ ok: true, json: async () => ({ success: 'true' }) }, true);
-  await formTest({ ok: true, json: async () => ({}) }, false);
-  await formTest({ ok: true, json: async () => ({success: 'false'}) }, false);
-  await formTest({ ok: false, json: async () => ({success: true}) }, false);
-  await formTest({ ok: true, json: async () => { throw Error('Invalid JSON'); } }, false);
+  await formTest('call');
+  await formTest('msg');
   await workerTest();
-  console.log('OK: 6 simulated form response cases, POST/third-party/API/auth/query exclusions, network-first/offline fallback, no-store handling and scoped cache cleanup.');
+  console.log('OK: 2 email draft flows, POST/third-party/API/auth/query exclusions, network-first/offline fallback, no-store handling and scoped cache cleanup.');
 })().catch(err => { console.error(err); process.exitCode = 1; });

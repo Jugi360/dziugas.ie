@@ -55,8 +55,8 @@ for name, page in pages.items():
     if len([a for a in head_links if a.get("rel") == "canonical"]) != 1:
         errors.append(f"{name}: missing/duplicate canonical")
     for tag, a in page.tags:
-        if tag == "form" and (a.get("method") != "post" or not a.get("action", "").startswith("https://formsubmit.co/")):
-            errors.append(f"{name}: form must POST to configured endpoint")
+        if tag == "form" and (a.get("method") != "post" or a.get("action") != "mailto:" + a.get("data-to", "")):
+            errors.append(f"{name}: form must draft an email to the configured mailbox")
 
 assert any(a.get("name") == "robots" and "noindex" in a.get("content", "") for t, a in pages["404.html"].tags if t == "meta")
 manifest = json.loads((ROOT / "manifest.webmanifest").read_text())

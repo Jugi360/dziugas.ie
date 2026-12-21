@@ -5,7 +5,7 @@ The contact email comes from the SITE_EMAIL environment variable (set it before 
 import json, os, datetime, re
 
 SITE = "https://dziugas.ie"
-EMAIL = os.environ.get("SITE_EMAIL", "hello@dziugas.ie")
+EMAIL = os.environ.get("SITE_EMAIL", "dziugas.ie@gmail.com")
 if not re.fullmatch(r"[A-Za-z0-9._+%-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", EMAIL):
     raise SystemExit("SITE_EMAIL must be a valid contact mailbox")
 LINKEDIN = "https://www.linkedin.com/in/dziugas-lukasevicius"
@@ -202,7 +202,7 @@ home = f'''
       <li>Four focused ad groups: general orthodontics, braces, aligners and high-intent searches</li>
       <li>New keyword and negative-keyword lists, all ad copy rewritten</li>
       <li>Conversion tracking set up, plus website edits</li></ul>
-      <h4>Result</h4><p>A clean, high-scoring account where every enquiry from the ads is counted, and the first conversions came in through the new campaigns.</p></div>
+      <h4>Measurement goal</h4><p>The rebuild was designed to make it easier to track enquiries from ads.</p></div>
   </div>
 </div></section>
 
@@ -309,10 +309,10 @@ work = f'''
         <li>Split it into four focused ad groups: general orthodontics, braces, clear aligners and high-intent searches</li>
         <li>Built detailed keyword lists and long negative-keyword lists to stop wasted clicks</li>
         <li>Rewrote all the ad copy around the clinic’s real offers, including free consultations</li>
-        <li>Set up conversion tracking so every enquiry from the ads is counted</li>
+        <li>Set up conversion tracking to measure enquiries from ads</li>
         <li>Made website edits: price list updates and team page changes</li>
         <li>Switched off Google’s auto-applied recommendations and reviewed changes by hand</li></ul>
-      <h4>Result</h4><p>The account reached a high Google optimisation score and recorded its first tracked conversions through the new campaigns. The clinic can now see what the ads are actually doing.</p></div>
+      <h4>Measurement goal</h4><p>The rebuild was designed to give the clinic a clearer view of enquiries from its ads.</p></div>
   </div>
 </div></section>
 <section class="band soft"><div class="wrap">
@@ -362,15 +362,15 @@ page("about.html", "About | Dziugas Lukasevicius — Dublin digital marketer", "
 consent = '<label class="consent full"><input type="checkbox" name="consent" required><span>I agree that Dziugas can use these details to reply to me, as explained in the <a href="privacy.html">privacy notice</a>.</span></label>'
 contact = f'''
 <section class="page-head"><div class="wrap"><p class="kicker">Contact</p><h1>Let’s talk about your business</h1>
-  <p class="lead">Send a message or book a free 20-minute call. I usually reply the same working day.</p></div></section>
+  <p class="lead">Send a message or request a free 20-minute call. The forms prepare an email draft for you to send.</p></div></section>
 <section class="band"><div class="wrap contact-grid">
   <div>
-    <noscript><p>JavaScript is required for the booking forms. Please email <a href="mailto:{EMAIL}">{EMAIL}</a> instead.</p><style>.contact-grid .tabs,.contact-grid form{{display:none!important}}</style></noscript>
+    <noscript><p>The email draft feature needs JavaScript. Please email <a href="mailto:{EMAIL}">{EMAIL}</a> instead.</p><style>.contact-grid .tabs,.contact-grid form{{display:none!important}}</style></noscript>
     <div class="tabs" role="tablist" aria-label="How to get in touch">
       <button type="button" role="tab" tabindex="0" id="tab-call" aria-controls="panel-call" aria-selected="true" data-tab="call">Book a free call</button>
       <button type="button" role="tab" tabindex="-1" id="tab-msg" aria-controls="panel-msg" aria-selected="false" data-tab="msg">Send a message</button>
     </div>
-    <form class="form" id="panel-call" role="tabpanel" aria-labelledby="tab-call" data-form="call" data-to="{EMAIL}" method="post" action="https://formsubmit.co/{EMAIL}">
+    <form class="form" id="panel-call" role="tabpanel" aria-labelledby="tab-call" data-form="call" data-to="{EMAIL}" method="post" action="mailto:{EMAIL}">
       <input type="hidden" name="_subject" value="New call booking from dziugas.ie">
       <input type="hidden" name="type" value="Call booking">
       <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -385,10 +385,10 @@ contact = f'''
       <div class="field full"><label for="c-about">What would you like to talk about? <small>(optional)</small></label><textarea id="c-about" name="message" rows="3" placeholder="e.g. We run Google Ads but don’t know if they work"></textarea></div>
       <p class="note full">Please do not include patient names, health details or other sensitive information.</p>
       {consent.replace('name="consent"', 'name="consent" id="c-consent"')}
-      <div class="full"><button class="btn dark" type="submit">{ic('cal')} Request my call</button></div>
+      <div class="full"><button class="btn dark" type="submit">{ic('cal')} Prepare call request email</button></div>
       <div class="form-msg" role="status" aria-live="polite"></div>
     </form>
-    <form class="form" id="panel-msg" role="tabpanel" aria-labelledby="tab-msg" data-form="msg" data-to="{EMAIL}" method="post" action="https://formsubmit.co/{EMAIL}" hidden>
+    <form class="form" id="panel-msg" role="tabpanel" aria-labelledby="tab-msg" data-form="msg" data-to="{EMAIL}" method="post" action="mailto:{EMAIL}" hidden>
       <input type="hidden" name="_subject" value="New message from dziugas.ie">
       <input type="hidden" name="type" value="Message">
       <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -401,7 +401,7 @@ contact = f'''
       <div class="field full"><label for="m-msg">Message</label><textarea id="m-msg" name="message" required></textarea></div>
       <p class="note full">Please do not include patient names, health details or other sensitive information.</p>
       {consent.replace('name="consent"', 'name="consent" id="m-consent"')}
-      <div class="full"><button class="btn dark" type="submit">{ic('mail')} Send message</button></div>
+      <div class="full"><button class="btn dark" type="submit">{ic('mail')} Prepare message email</button></div>
       <div class="form-msg" role="status" aria-live="polite"></div>
     </form>
   </div>
@@ -420,17 +420,16 @@ page("contact.html", "Contact | Book a free call — Dziugas", "Book a free 20-m
 privacy = f'''
 <section class="page-head"><div class="wrap"><p class="kicker">Privacy</p><h1>Privacy notice</h1><p class="lead">Short and plain: what happens to the details you send through this website.</p></div></section>
 <section class="band"><div class="wrap prose">
-<p><b>Who I am.</b> This website is run by {NAME}, a sole trader based in Dublin, Ireland. I am the data controller for the personal data described here. Contact: <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
+<p><b>Who I am.</b> This website is run by {NAME}, based in Dublin, Ireland. I am the data controller for the personal data described here. Contact: <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
 <h2>What I collect</h2>
-<ul><li>What you type into the contact or call-booking forms: your name, email, phone number, business name, website and message.</li>
+<ul><li>Information you choose to send by email, such as your name, email, phone number, business name, website and message.</li>
 <li>Basic technical logs kept by the website host (GitHub Pages), such as IP address, for security.</li></ul>
-<p>This website uses <b>no tracking cookies and no analytics</b>. Fonts are stored on this website, so loading a page doesn’t send your details to Google. If your browser supports installation, public pages and assets may be stored locally for offline reading. Your form submissions are not cached by the website.</p>
-<p>Please do not send patient names or health information via these forms.</p>
+<p>This website uses <b>no tracking cookies and no analytics</b>. Fonts are stored on this website, so loading a page doesn’t send your details to Google. If your browser supports installation, public pages and assets may be stored locally for offline reading. The forms prepare a draft in your email app; typing into them does not transmit the contents to the website.</p>
+<p>Please do not send patient names or health information in your enquiry.</p>
 <h2>Why I use it</h2>
 <p>Only to reply to you, arrange the call you asked for, and prepare a quote. The legal basis is taking steps at your request before a possible contract, and my legitimate interest in answering enquiries. I never sell your details or add you to a mailing list.</p>
 <h2>Who else handles it</h2>
-<ul><li><b>FormSubmit</b> (formsubmit.co) passes your form to my email inbox.</li>
-<li><b>Google</b> (Gmail) stores the email I receive.</li>
+<ul><li><b>Google</b> (Gmail) stores the email I receive.</li>
 <li><b>GitHub</b> hosts this website.</li></ul>
 <p>Some of these companies may process data outside the EU under the European Commission’s standard contractual clauses or the EU–US Data Privacy Framework.</p>
 <h2>How long I keep it</h2>
