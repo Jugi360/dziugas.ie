@@ -93,11 +93,28 @@
         const body = Object.entries(data).filter(([k]) => !['access_key', 'subject', 'from_name'].includes(k)).map(([k, v]) => `${k}: ${v}`).join('\n');
         return `mailto:${form.dataset.to}?subject=${encodeURIComponent(data.subject || 'Enquiry from dziugas.ie')}&body=${encodeURIComponent(body)}`;
       };
-      if (data.email) data.replyto = data.email; // so replying to the notification goes to the person
+      // A tidy, readable email: clear subject, labelled fields in a sensible order, nothing internal.
+      const isCall = form.dataset.form === 'call';
+      const who = [data.name, data.business].filter(Boolean).join(' · ');
+      const payload = {
+        access_key: data.access_key,
+        subject: `${isCall ? '📞 Call request' : '✉️ New enquiry'}: ${who || 'dziugas.ie'}`,
+        from_name: 'dziugas.ie website',
+        replyto: data.email || undefined,
+        botcheck: '',
+        'Request': isCall ? 'Free 20-minute call' : 'Message from the website',
+        'Name': data.name,
+        'Business / clinic': data.business || '—',
+        ...(isCall ? { 'Phone': data.phone, 'Best days': data.days || 'Any', 'Best time': data.time || 'Any' } : { 'Website': data.website || '—', 'Interested in': data.interest }),
+        'Email': data.email,
+        'Message': data.message || '—',
+        'Sent': new Date().toLocaleString('en-IE', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Europe/Dublin' }),
+        'Reply': 'Just hit Reply to answer them directly.',
+      };
       const label = btn ? btn.innerHTML : '';
       if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
       try {
-        const res = await fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
+        const res = await fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload) });
         const out = await res.json().catch(() => ({}));
         if (!res.ok || out.success === false) throw new Error(out.message || 'send failed');
         form.querySelectorAll('input:not([type=hidden]):not([type=radio]):not([type=checkbox]), textarea').forEach((el) => { el.value = ''; });

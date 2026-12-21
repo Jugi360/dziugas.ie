@@ -1,6 +1,6 @@
 /* Public portfolio only: no CRM, patient/client records, forms, APIs or third-party resources. */
 const CACHE_PREFIX = 'dziugas-ie-public:' + self.registration.scope + ':';
-const CACHE = CACHE_PREFIX + 'v3';
+const CACHE = CACHE_PREFIX + 'v4';
 const PUBLIC_FILES = [
   './', 'index.html', 'services.html', 'portal.html', 'work.html', 'about.html',
   'contact.html', 'privacy.html', 'manifest.webmanifest', 'css/site.css', 'js/site.js',
