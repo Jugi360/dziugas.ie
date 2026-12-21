@@ -1,4 +1,5 @@
 """Static checks, no HTTP submissions and no deployment."""
+import re
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
@@ -55,8 +56,11 @@ for name, page in pages.items():
     if len([a for a in head_links if a.get("rel") == "canonical"]) != 1:
         errors.append(f"{name}: missing/duplicate canonical")
     for tag, a in page.tags:
-        if tag == "form" and (a.get("method") != "post" or a.get("action") != "mailto:" + a.get("data-to", "")):
-            errors.append(f"{name}: form must draft an email to the configured mailbox")
+        if tag == "form" and (a.get("method") != "post" or a.get("action") != "https://api.web3forms.com/submit"):
+            errors.append(f"{name}: form must post to Web3Forms")
+    for tag, a in page.tags:
+        if tag == "input" and a.get("name") == "access_key" and not re.fullmatch(r"[0-9a-f-]{36}", a.get("value", "")):
+            errors.append(f"{name}: Web3Forms access key missing or malformed")
 
 assert any(a.get("name") == "robots" and "noindex" in a.get("content", "") for t, a in pages["404.html"].tags if t == "meta")
 manifest = json.loads((ROOT / "manifest.webmanifest").read_text())

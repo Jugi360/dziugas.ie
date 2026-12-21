@@ -73,12 +73,13 @@
     fromHash(); addEventListener('hashchange', fromHash);
   }
 
-  // Prepare a draft without sending enquiry data to a form provider.
+  // Send the enquiry straight to Dziugas's inbox (Web3Forms). If that fails, offer an email draft instead.
   $$('form[data-form]').forEach((form) => {
     const msg = $('.form-msg', form);
+    const btn = $('button[type="submit"]', form);
     const say = (cls, html) => { msg.className = 'form-msg ' + cls; msg.innerHTML = html; msg.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
     form.noValidate = true; // Custom validation with accessible feedback.
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if ($('[name="_honey"]', form)?.value) return; // a bot filled the hidden box
       const bad = $$('[required]', form).find((el) => (el.type === 'checkbox' ? !el.checked : !el.value.trim()) || (el.type === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(el.value.trim())));
@@ -88,9 +89,27 @@
       }
       const data = Object.create(null);
       new FormData(form).forEach((v, k) => { if (k === '_honey' || k === 'consent') return; data[k] = data[k] ? data[k] + ', ' + v : v; });
-      const body = Object.entries(data).filter(([k]) => !k.startsWith('_')).map(([k, v]) => `${k}: ${v}`).join('\n');
-      const href = `mailto:${form.dataset.to}?subject=${encodeURIComponent(data._subject || 'Enquiry from dziugas.ie')}&body=${encodeURIComponent(body)}`;
-      say('ok', `<a href="${esc(href)}">Open the filled-in email draft</a>, then send it from your email app. Nothing has been sent yet.`);
+      const fallback = () => {
+        const body = Object.entries(data).filter(([k]) => !['access_key', 'subject', 'from_name'].includes(k)).map(([k, v]) => `${k}: ${v}`).join('\n');
+        return `mailto:${form.dataset.to}?subject=${encodeURIComponent(data.subject || 'Enquiry from dziugas.ie')}&body=${encodeURIComponent(body)}`;
+      };
+      if (data.email) data.replyto = data.email; // so replying to the notification goes to the person
+      const label = btn ? btn.innerHTML : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
+      try {
+        const res = await fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok || out.success === false) throw new Error(out.message || 'send failed');
+        form.querySelectorAll('input:not([type=hidden]):not([type=radio]):not([type=checkbox]), textarea').forEach((el) => { el.value = ''; });
+        form.querySelectorAll('input[type=checkbox]').forEach((el) => { el.checked = false; });
+        say('ok', form.dataset.form === 'call'
+          ? '<b>Thanks — your call request is in.</b> I’ll ring you at one of the times you picked. If it’s urgent, email me directly.'
+          : '<b>Thanks — your message is on its way.</b> I’ll reply by email as soon as I can.');
+      } catch (err) {
+        say('bad', `Sorry, that didn’t send. <a href="${esc(fallback())}">Send it by email instead</a> — it opens a filled-in email in your email app.`);
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = label; }
+      }
     });
   });
 }

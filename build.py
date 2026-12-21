@@ -10,6 +10,8 @@ if not re.fullmatch(r"[A-Za-z0-9._+%-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", EMAIL):
     raise SystemExit("SITE_EMAIL must be a valid contact mailbox")
 LINKEDIN = "https://www.linkedin.com/in/dziugas-lukasevicius"
 NAME = "Dziugas Lukasevicius"
+# Web3Forms public access key: it can only send form messages to Dziugas's own inbox.
+W3F_KEY = os.environ.get("W3F_KEY", "7a09280a-5576-4e0a-9749-4f0665bcbbf8")
 YEAR = datetime.date.today().year
 
 ICONS = {
@@ -362,16 +364,15 @@ page("about.html", "About | Dziugas Lukasevicius — Dublin digital marketer", "
 consent = '<label class="consent full"><input type="checkbox" name="consent" required><span>I agree that Dziugas can use these details to reply to me, as explained in the <a href="privacy.html">privacy notice</a>.</span></label>'
 contact = f'''
 <section class="page-head"><div class="wrap"><p class="kicker">Contact</p><h1>Let’s talk about your business</h1>
-  <p class="lead">Send a message or request a free 20-minute call. The forms prepare an email draft for you to send.</p></div></section>
+  <p class="lead">Send a message or request a free 20-minute call. I’ll get back to you as soon as I can.</p></div></section>
 <section class="band"><div class="wrap contact-grid">
   <div>
-    <noscript><p>The email draft feature needs JavaScript. Please email <a href="mailto:{EMAIL}">{EMAIL}</a> instead.</p><style>.contact-grid .tabs,.contact-grid form{{display:none!important}}</style></noscript>
     <div class="tabs" role="tablist" aria-label="How to get in touch">
       <button type="button" role="tab" tabindex="0" id="tab-call" aria-controls="panel-call" aria-selected="true" data-tab="call">Book a free call</button>
       <button type="button" role="tab" tabindex="-1" id="tab-msg" aria-controls="panel-msg" aria-selected="false" data-tab="msg">Send a message</button>
     </div>
-    <form class="form" id="panel-call" role="tabpanel" aria-labelledby="tab-call" data-form="call" data-to="{EMAIL}" method="post" action="mailto:{EMAIL}">
-      <input type="hidden" name="_subject" value="New call booking from dziugas.ie">
+    <form class="form" id="panel-call" role="tabpanel" aria-labelledby="tab-call" data-form="call" data-to="{EMAIL}" method="post" action="https://api.web3forms.com/submit">
+      <input type="hidden" name="access_key" value="{W3F_KEY}"><input type="hidden" name="subject" value="New call booking from dziugas.ie"><input type="hidden" name="from_name" value="dziugas.ie website">
       <input type="hidden" name="type" value="Call booking">
       <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="field"><label for="c-name">Your name</label><input id="c-name" name="name" autocomplete="name" required></div>
@@ -385,11 +386,11 @@ contact = f'''
       <div class="field full"><label for="c-about">What would you like to talk about? <small>(optional)</small></label><textarea id="c-about" name="message" rows="3" placeholder="e.g. We run Google Ads but don’t know if they work"></textarea></div>
       <p class="note full">Please do not include patient names, health details or other sensitive information.</p>
       {consent.replace('name="consent"', 'name="consent" id="c-consent"')}
-      <div class="full"><button class="btn dark" type="submit">{ic('cal')} Prepare call request email</button></div>
+      <div class="full"><button class="btn dark" type="submit">{ic('cal')} Request my free call</button></div>
       <div class="form-msg" role="status" aria-live="polite"></div>
     </form>
-    <form class="form" id="panel-msg" role="tabpanel" aria-labelledby="tab-msg" data-form="msg" data-to="{EMAIL}" method="post" action="mailto:{EMAIL}" hidden>
-      <input type="hidden" name="_subject" value="New message from dziugas.ie">
+    <form class="form" id="panel-msg" role="tabpanel" aria-labelledby="tab-msg" data-form="msg" data-to="{EMAIL}" method="post" action="https://api.web3forms.com/submit" hidden>
+      <input type="hidden" name="access_key" value="{W3F_KEY}"><input type="hidden" name="subject" value="New message from dziugas.ie"><input type="hidden" name="from_name" value="dziugas.ie website">
       <input type="hidden" name="type" value="Message">
       <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="field"><label for="m-name">Your name</label><input id="m-name" name="name" autocomplete="name" required></div>
@@ -401,7 +402,7 @@ contact = f'''
       <div class="field full"><label for="m-msg">Message</label><textarea id="m-msg" name="message" required></textarea></div>
       <p class="note full">Please do not include patient names, health details or other sensitive information.</p>
       {consent.replace('name="consent"', 'name="consent" id="m-consent"')}
-      <div class="full"><button class="btn dark" type="submit">{ic('mail')} Prepare message email</button></div>
+      <div class="full"><button class="btn dark" type="submit">{ic('mail')} Send message</button></div>
       <div class="form-msg" role="status" aria-live="polite"></div>
     </form>
   </div>
@@ -422,14 +423,15 @@ privacy = f'''
 <section class="band"><div class="wrap prose">
 <p><b>Who I am.</b> This website is run by {NAME}, based in Dublin, Ireland. I am the data controller for the personal data described here. Contact: <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
 <h2>What I collect</h2>
-<ul><li>Information you choose to send by email, such as your name, email, phone number, business name, website and message.</li>
+<ul><li>Information you choose to send through the contact forms or by email, such as your name, email, phone number, business name, website and message.</li>
 <li>Basic technical logs kept by the website host (GitHub Pages), such as IP address, for security.</li></ul>
-<p>This website uses <b>no tracking cookies and no analytics</b>. Fonts are stored on this website, so loading a page doesn’t send your details to Google. If your browser supports installation, public pages and assets may be stored locally for offline reading. The forms prepare a draft in your email app; typing into them does not transmit the contents to the website.</p>
+<p>This website uses <b>no tracking cookies and no analytics</b>. Fonts are stored on this website, so loading a page doesn’t send your details to Google. If your browser supports installation, public pages and assets may be stored locally for offline reading. When you press send on a form, its contents are delivered to my inbox by Web3Forms, a form-to-email service.</p>
 <p>Please do not send patient names or health information in your enquiry.</p>
 <h2>Why I use it</h2>
 <p>Only to reply to you, arrange the call you asked for, and prepare a quote. The legal basis is taking steps at your request before a possible contract, and my legitimate interest in answering enquiries. I never sell your details or add you to a mailing list.</p>
 <h2>Who else handles it</h2>
-<ul><li><b>Google</b> (Gmail) stores the email I receive.</li>
+<ul><li><b>Web3Forms</b> delivers form messages to my inbox.</li>
+<li><b>Google</b> (Gmail) stores the email I receive.</li>
 <li><b>GitHub</b> hosts this website.</li></ul>
 <p>Some of these companies may process data outside the EU under the European Commission’s standard contractual clauses or the EU–US Data Privacy Framework.</p>
 <h2>How long I keep it</h2>

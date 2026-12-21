@@ -32,16 +32,15 @@
 <main id="main">
 
 <section class="page-head"><div class="wrap"><p class="kicker">Contact</p><h1>Let’s talk about your business</h1>
-  <p class="lead">Send a message or request a free 20-minute call. The forms prepare an email draft for you to send.</p></div></section>
+  <p class="lead">Send a message or request a free 20-minute call. I’ll get back to you as soon as I can.</p></div></section>
 <section class="band"><div class="wrap contact-grid">
   <div>
-    <noscript><p>The email draft feature needs JavaScript. Please email <a href="mailto:dziugas.ie@gmail.com">dziugas.ie@gmail.com</a> instead.</p><style>.contact-grid .tabs,.contact-grid form{display:none!important}</style></noscript>
     <div class="tabs" role="tablist" aria-label="How to get in touch">
       <button type="button" role="tab" tabindex="0" id="tab-call" aria-controls="panel-call" aria-selected="true" data-tab="call">Book a free call</button>
       <button type="button" role="tab" tabindex="-1" id="tab-msg" aria-controls="panel-msg" aria-selected="false" data-tab="msg">Send a message</button>
     </div>
-    <form class="form" id="panel-call" role="tabpanel" aria-labelledby="tab-call" data-form="call" data-to="dziugas.ie@gmail.com" method="post" action="mailto:dziugas.ie@gmail.com">
-      <input type="hidden" name="_subject" value="New call booking from dziugas.ie">
+    <form class="form" id="panel-call" role="tabpanel" aria-labelledby="tab-call" data-form="call" data-to="dziugas.ie@gmail.com" method="post" action="https://api.web3forms.com/submit">
+      <input type="hidden" name="access_key" value="7a09280a-5576-4e0a-9749-4f0665bcbbf8"><input type="hidden" name="subject" value="New call booking from dziugas.ie"><input type="hidden" name="from_name" value="dziugas.ie website">
       <input type="hidden" name="type" value="Call booking">
       <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="field"><label for="c-name">Your name</label><input id="c-name" name="name" autocomplete="name" required></div>
@@ -55,11 +54,11 @@
       <div class="field full"><label for="c-about">What would you like to talk about? <small>(optional)</small></label><textarea id="c-about" name="message" rows="3" placeholder="e.g. We run Google Ads but don’t know if they work"></textarea></div>
       <p class="note full">Please do not include patient names, health details or other sensitive information.</p>
       <label class="consent full"><input type="checkbox" name="consent" id="c-consent" required><span>I agree that Dziugas can use these details to reply to me, as explained in the <a href="privacy.html">privacy notice</a>.</span></label>
-      <div class="full"><button class="btn dark" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> Prepare call request email</button></div>
+      <div class="full"><button class="btn dark" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> Request my free call</button></div>
       <div class="form-msg" role="status" aria-live="polite"></div>
     </form>
-    <form class="form" id="panel-msg" role="tabpanel" aria-labelledby="tab-msg" data-form="msg" data-to="dziugas.ie@gmail.com" method="post" action="mailto:dziugas.ie@gmail.com" hidden>
-      <input type="hidden" name="_subject" value="New message from dziugas.ie">
+    <form class="form" id="panel-msg" role="tabpanel" aria-labelledby="tab-msg" data-form="msg" data-to="dziugas.ie@gmail.com" method="post" action="https://api.web3forms.com/submit" hidden>
+      <input type="hidden" name="access_key" value="7a09280a-5576-4e0a-9749-4f0665bcbbf8"><input type="hidden" name="subject" value="New message from dziugas.ie"><input type="hidden" name="from_name" value="dziugas.ie website">
       <input type="hidden" name="type" value="Message">
       <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="field"><label for="m-name">Your name</label><input id="m-name" name="name" autocomplete="name" required></div>
@@ -71,7 +70,7 @@
       <div class="field full"><label for="m-msg">Message</label><textarea id="m-msg" name="message" required></textarea></div>
       <p class="note full">Please do not include patient names, health details or other sensitive information.</p>
       <label class="consent full"><input type="checkbox" name="consent" id="m-consent" required><span>I agree that Dziugas can use these details to reply to me, as explained in the <a href="privacy.html">privacy notice</a>.</span></label>
-      <div class="full"><button class="btn dark" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg> Prepare message email</button></div>
+      <div class="full"><button class="btn dark" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg> Send message</button></div>
       <div class="form-msg" role="status" aria-live="polite"></div>
     </form>
   </div>
