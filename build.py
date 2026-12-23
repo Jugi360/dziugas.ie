@@ -4,6 +4,11 @@ Every page gets the same header, footer and SEO tags, so nothing drifts out of s
 The contact email comes from the SITE_EMAIL environment variable (set it before building)."""
 import json, os, datetime, re
 
+# OUT OF DATE since the Dec 2026 redesign: the .html files are now edited directly.
+# Running this would replace the live design with the old one.
+if os.environ.get("ALLOW_OLD_BUILD") != "1":
+    raise SystemExit("build.py is out of date and would overwrite the live design. Edit the .html files directly.")
+
 SITE = "https://dziugas.ie"
 EMAIL = os.environ.get("SITE_EMAIL", "dziugas.ie@gmail.com")
 if not re.fullmatch(r"[A-Za-z0-9._+%-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", EMAIL):

@@ -1,8 +1,8 @@
 /* Public portfolio only: no CRM, patient/client records, forms, APIs or third-party resources. */
 const CACHE_PREFIX = 'dziugas-ie-public:' + self.registration.scope + ':';
-const CACHE = CACHE_PREFIX + 'v6';
+const CACHE = CACHE_PREFIX + 'v7';
 const PUBLIC_FILES = [
-  './', 'index.html', 'services.html', 'portal.html', 'work.html', 'about.html',
+  './', 'index.html', 'services.html', 'google-ads-for-dentists.html', 'portal.html', 'work.html', 'about.html',
   'contact.html', 'privacy.html', 'manifest.webmanifest', 'css/site.css', 'css/sky.css', 'js/site.js', 'assets/img/dublin-map.svg', 'assets/img/dublin-map-bg.svg', 'assets/img/clinic-ad-thumb.jpg',
   'assets/img/favicon.svg', 'assets/img/favicon-32.png', 'assets/img/apple-touch-icon.png',
   'assets/img/icon-192.png', 'assets/img/icon-512.png', 'assets/img/og.png',

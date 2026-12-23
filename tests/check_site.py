@@ -10,7 +10,7 @@ import struct
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = ["index.html", "services.html", "portal.html", "work.html", "about.html", "contact.html", "privacy.html", "404.html"]
+PAGES = ["index.html", "services.html", "google-ads-for-dentists.html", "portal.html", "work.html", "about.html", "contact.html", "privacy.html", "404.html"]
 
 class Page(HTMLParser):
     def __init__(self, path):
@@ -73,9 +73,9 @@ for icon in manifest["icons"]:
 for path in re.findall(r"'([^']+\.(?:html|css|js|webmanifest|png|svg|webp|woff2))'", (ROOT / "sw.js").read_text()):
     assert (ROOT / path).exists(), f"Missing service-worker resource: {path}"
 tree = ET.parse(ROOT / "sitemap.xml")
-assert len(list(tree.getroot())) == 7
+assert len(list(tree.getroot())) == 8
 for link in tree.getroot():
     location = link.find("{http://www.sitemaps.org/schemas/sitemap/0.9}loc").text
     assert (urlsplit(location).path.lstrip("/") or "index.html") in pages and not location.endswith("404.html")
 assert not errors, "\n".join(errors)
-print(f"OK: {len(pages)} HTML pages, {refs_checked} local references, unique IDs/ARIA, form POST, manifest icons, cache allowlist and 7 sitemap entries.")
+print(f"OK: {len(pages)} HTML pages, {refs_checked} local references, unique IDs/ARIA, form POST, manifest icons, cache allowlist and 8 sitemap entries.")

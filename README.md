@@ -4,7 +4,7 @@ The existing plain HTML/CSS/JS design remains intact. No client data or credenti
 
 ## Local development (no deployment)
 
-- Edit page content in `build.py`, then run `python3 build.py` from the repository root (Python 3.12+).
+- Edit the `.html` files directly. `build.py` predates the December 2026 redesign and refuses to run, because it would overwrite the live design.
 - To prepare a confirmed contact inbox, use `SITE_EMAIL=your-confirmed-address@example.com python3 build.py`. The public enquiry address defaults to `dziugas.ie@gmail.com`.
 - The build does **not** create or change a custom domain unless `SITE_ENABLE_CNAME=1` is explicitly supplied. Do not enable that option or GitHub Pages while registration is pending.
 - Preview from the repository root: `python3 -m http.server 8000`. Open http://localhost:8000. Do not submit a real contact form during local tests.
