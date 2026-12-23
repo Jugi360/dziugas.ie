@@ -10,7 +10,7 @@ import struct
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = ["index.html", "services.html", "google-ads-for-dentists.html", "portal.html", "work.html", "about.html", "contact.html", "privacy.html", "404.html"]
+PAGES = ["index.html", "services.html", "google-ads-for-clinics.html", "portal.html", "work.html", "about.html", "contact.html", "privacy.html", "404.html"]
 
 class Page(HTMLParser):
     def __init__(self, path):
